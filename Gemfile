@@ -29,7 +29,7 @@ group :jekyll_plugins do
   gem "jekyll_image_processing", git: "https://github.com/benubois/jekyll_image_processing"
   gem "jekyll-tidy"
   gem 'jekyll-dotenv'
-  gem "htmlbeautifier", "<1.4.0"
+  gem "htmlbeautifier", "<1.4.4"
 end
 
 # Windows and JRuby does not include zoneinfo files, so bundle the tzinfo-data gem

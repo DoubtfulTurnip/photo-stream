@@ -21,9 +21,9 @@ GEM
       eventmachine (>= 0.12.9)
       http_parser.rb (~> 0)
     eventmachine (1.2.7)
-    exiftool (1.2.4)
+    exiftool (1.4.3)
       json
-    exiftool_vendored (12.50.0)
+    exiftool_vendored (13.59.0)
       exiftool (>= 0.7.0)
     ffi (1.17.4)
     ffi (1.17.4-x86_64-linux-musl)
@@ -74,7 +74,7 @@ GEM
       jekyll
     jekyll-watch (2.2.1)
       listen (~> 3.0)
-    json (2.6.3)
+    json (2.21.2)
     kramdown (2.5.2)
       rexml (>= 3.4.4)
     kramdown-parser-gfm (1.1.0)
@@ -126,7 +126,7 @@ DEPENDENCIES
   base64
   bigdecimal
   csv
-  exiftool_vendored (= 12.50)
+  exiftool_vendored (= 13.59.0)
   htmlbeautifier (< 1.4.0)
   image_processing (~> 2.3)
   jekyll (~> 4.4)

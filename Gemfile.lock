@@ -100,8 +100,9 @@ GEM
       ffi (~> 1.0)
     rexml (3.4.4)
     rouge (4.7.0)
-    ruby-vips (2.1.4)
+    ruby-vips (2.3.0)
       ffi (~> 1.12)
+      logger
     safe_yaml (1.0.5)
     sass-embedded (1.99.0)
       google-protobuf (~> 4.31)
@@ -137,7 +138,7 @@ DEPENDENCIES
   minima (~> 2.5)
   ostruct
   rexml (>= 3.4.2)
-  ruby-vips (~> 2.1.4)
+  ruby-vips (~> 2.3.0)
   tzinfo (~> 2.0)
   tzinfo-data
   wdm (~> 0.1.1)

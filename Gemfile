@@ -1,5 +1,5 @@
 source "https://rubygems.org"
-ruby ">= 3.1", "< 3.5"
+ruby ">= 3.2", "< 3.5"
 
 gem "csv"
 gem "logger"
@@ -24,8 +24,9 @@ gem "minima", "~> 2.5"
 # If you have any plugins, put them here!
 group :jekyll_plugins do
   gem "webrick", "~> 1.8"
-  gem "exiftool_vendored", "12.50"
+  gem "exiftool_vendored", "12.99.0"
   gem "ruby-vips", "~> 2.1.4"
+  gem "image_processing", "~> 2.3"
   gem "jekyll_image_processing", git: "https://github.com/benubois/jekyll_image_processing"
   gem "jekyll-tidy"
   gem 'jekyll-dotenv'

@@ -24,7 +24,7 @@ gem "minima", "~> 2.5"
 # If you have any plugins, put them here!
 group :jekyll_plugins do
   gem "webrick", "~> 1.8"
-  gem "exiftool_vendored", "12.99.0"
+  gem "exiftool_vendored", "13.59.0"
   gem "ruby-vips", "~> 2.1.4"
   gem "image_processing", "~> 2.3"
   gem "jekyll_image_processing", git: "https://github.com/benubois/jekyll_image_processing"

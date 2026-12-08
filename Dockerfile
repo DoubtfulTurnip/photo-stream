@@ -1,4 +1,4 @@
-ARG  BASE_IMAGE=ruby:3.4-alpine@sha256:6da3ea1a535eac195b4c4c34007936dda0a3c97468199c28c599e265baa195e7
+ARG  BASE_IMAGE=ruby:4.0-alpine@sha256:9d3416708d4f434a62bf265a865deab75d376cc1d260c71651c9fb8708dbb2e7
 FROM ${BASE_IMAGE} AS builder
 
 RUN apk add --no-cache build-base glib-dev exiftool libexif-dev expat-dev tiff-dev jpeg-dev libpng libgsf-dev vips git perl &&\

@@ -24,13 +24,13 @@ gem "minima", "~> 2.5"
 # If you have any plugins, put them here!
 group :jekyll_plugins do
   gem "webrick", "~> 1.8"
-  gem "exiftool_vendored", "12.50"
-  gem "ruby-vips", "~> 2.1.4"
+  gem "exiftool_vendored", "13.59.0"
+  gem "ruby-vips", "~> 2.3.0"
   gem "image_processing", "~> 2.3"
   gem "jekyll_image_processing", git: "https://github.com/benubois/jekyll_image_processing"
   gem "jekyll-tidy"
   gem 'jekyll-dotenv'
-  gem "htmlbeautifier", "<1.4.0"
+  gem "htmlbeautifier", "<1.4.4"
 end
 
 # Windows and JRuby does not include zoneinfo files, so bundle the tzinfo-data gem
@@ -41,4 +41,4 @@ install_if -> { RUBY_PLATFORM =~ %r!mingw|mswin|java! } do
 end
 
 # Performance-booster for watching directories on Windows
-gem "wdm", "~> 0.1.1", :install_if => Gem.win_platform?
+gem "wdm", "~> 0.2.0", :install_if => Gem.win_platform?

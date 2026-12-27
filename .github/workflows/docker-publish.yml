@@ -7,6 +7,10 @@ on:
       - main
     tags:
       - "v*.*.*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/workflows/docker-publish.yml"
   pull_request:
     branches:
       - master
@@ -15,15 +19,36 @@ on:
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: photo-stream-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.prior.outputs.digest || steps.image.outputs.digest }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify release tag belongs to the default branch
+        if: github.ref_type == 'tag'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"
 
       - name: Set image name
         run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
@@ -39,6 +64,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Reuse an existing verified release image
+        id: prior
+        if: github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          digest=""
+          for version in "$GITHUB_REF_NAME" "${GITHUB_REF_NAME#v}"; do
+            candidate="$(docker buildx imagetools inspect "$IMAGE_NAME:$version" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+            if [[ -n "$candidate" ]]; then
+              [[ "$candidate" =~ ^sha256:[0-9a-f]{64}$ ]]
+              [[ -z "$digest" || "$digest" == "$candidate" ]]
+              digest="$candidate"
+            fi
+          done
+          if [[ -n "$digest" ]]; then
+            ref="$IMAGE_NAME@$digest"
+            docker pull --platform linux/amd64 "$ref"
+            test "$(docker image inspect "$ref" --format '{{.Architecture}}')" = amd64
+            test "$(docker image inspect "$ref" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$GITHUB_SHA"
+            test "$(docker image inspect "$ref" --format '{{index .Config.Labels "org.opencontainers.image.source"}}')" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -46,11 +94,12 @@ jobs:
           images: ${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=branch
-            type=ref,event=tag
             type=sha,prefix=sha-
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and publish
+        if: steps.prior.outputs.digest == ''
+        id: image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
@@ -60,3 +109,52 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Promote verified release digest
+        if: github.ref_type == 'tag'
+        env:
+          DIGEST: ${{ steps.prior.outputs.digest || steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          for version in "$GITHUB_REF_NAME" "${GITHUB_REF_NAME#v}"; do
+            existing="$(docker buildx imagetools inspect "$IMAGE_NAME:$version" --format '{{.Manifest.Digest}}' 2>/dev/null || true)"
+            if [[ -n "$existing" ]]; then
+              test "$existing" = "$DIGEST"
+            else
+              docker buildx imagetools create --tag "$IMAGE_NAME:$version" "$IMAGE_NAME@$DIGEST"
+            fi
+            test "$(docker buildx imagetools inspect "$IMAGE_NAME:$version" --format '{{.Manifest.Digest}}')" = "$DIGEST"
+          done
+
+  record-release:
+    needs: docker
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Record image and digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          ref="$repo@$DIGEST"
+          notes="$RUNNER_TEMP/photo-stream-release-notes.md"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$notes" 2>/dev/null; then
+            if grep -Fqx "Container: $ref" "$notes"; then
+              exit 0
+            fi
+            if grep -Fq "Container: $repo@sha256:" "$notes"; then
+              echo "Existing release notes point to a different container digest" >&2
+              exit 1
+            fi
+            printf '\n\nContainer: %s\n' "$ref" >> "$notes"
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes "Container: $ref"
+          fi

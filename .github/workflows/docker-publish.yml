@@ -10,6 +10,7 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
+      - ".github/workflows/docker-publish.yml"
   pull_request:
     branches:
       - master

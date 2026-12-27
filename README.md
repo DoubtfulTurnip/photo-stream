@@ -8,7 +8,7 @@ Photo Stream is a simple, self-hosted Jekyll photo stream. It publishes a static
 
 This repository is a maintained fork of the original Photo Stream project. The main purpose of this fork is to keep the project usable with current container tooling and safer dependency defaults while preserving the original user experience.
 
-**Contents:** [Credits and AI assistance](#credits-and-ai-assistance) | [Features](#features) | [Updates in this fork](#updates-in-this-fork) | [Container image](#container-image) | [Quick start](#quick-start) | [Configuration](#configuration) | [Photo output](#photo-output) | [Admin dashboard](#admin-dashboard) | [Security](#security) | [Upstream](#upstream) | [License](#license)
+**Contents:** [Credits and AI assistance](#credits-and-ai-assistance) | [Features](#features) | [Updates in this fork](#updates-in-this-fork) | [Container image](#container-image) | [Quick start](#quick-start) | [Configuration](#configuration) | [Photo output](#photo-output) | [Admin dashboard](#admin-dashboard) | [Security](#security) | [Upstream](#upstream) | [License](#license) | [Versioned releases](#versioned-releases)
 
 ## Credits and AI assistance
 
@@ -169,3 +169,7 @@ https://github.com/waschinski/photo-stream
 ## License
 
 This fork preserves the original project's [MIT licence](LICENSE) and Tim Van Damme's 2020 copyright notice. Bundled third-party JavaScript and stylesheet licences are recorded in [Third-party notices](THIRD-PARTY-NOTICES.md). Photographs and other third-party content retain their applicable terms.
+
+## Versioned releases
+
+The default branch continues to publish the existing container image. A reviewed `vMAJOR.MINOR.PATCH` tag on that branch also publishes a semantic version tag and records the exact container digest in [GitHub Releases](https://github.com/DoubtfulTurnip/photo-stream/releases), alongside GitHub's source archives. For repeatable deployments, use the recorded digest rather than `latest`.

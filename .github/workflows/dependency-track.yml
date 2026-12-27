@@ -2,81 +2,24 @@ name: Dependency-Track SBOM
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches:
       - master
+      - main
+    tags:
+      - "v*"
 
 permissions:
   contents: read
 
+concurrency:
+  group: dependency-track-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dependency-track:
-    name: Generate and upload SBOM
-    runs-on:
-      - self-hosted
-      - dependency-track
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "26"
-
-      - name: Generate CycloneDX SBOM
-        run: |
-          npx --yes @cyclonedx/cdxgen@latest \
-            --spec-version 1.6 \
-            --output bom.json \
-            .
-
-      - name: Validate generated SBOM
-        run: |
-          test -s bom.json
-          node -e '
-            const bom = require("./bom.json");
-            console.log("CycloneDX specification: " + bom.specVersion);
-            console.log("Components: " + (bom.components || []).length);
-            if (bom.specVersion !== "1.6") process.exit(1);
-          '
-
-      - name: Upload SBOM to Dependency-Track
-        shell: bash
-        env:
-          DEPENDENCYTRACK_API_KEY: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
-        run: |
-          HTTP_STATUS="$(
-            curl \
-              --silent \
-              --show-error \
-              --output dependency-track-response.txt \
-              --write-out '%{http_code}' \
-              --request POST \
-              --header "X-Api-Key: ${DEPENDENCYTRACK_API_KEY}" \
-              --form "autoCreate=true" \
-              --form "projectName=${{ github.event.repository.name }}" \
-              --form "projectVersion=${{ github.ref_name }}" \
-              --form "bom=@bom.json;type=application/json" \
-              "http://apiserver:8080/api/v1/bom"
-          )"
-
-          echo "Dependency-Track returned HTTP ${HTTP_STATUS}"
-          cat dependency-track-response.txt
-          echo
-
-          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
-            exit 1
-          fi
-
-      - name: Save diagnostic files
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: dependency-track-diagnostics
-          path: |
-            bom.json
-            dependency-track-response.txt
-          if-no-files-found: warn
-          retention-days: 14
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: DoubtfulTurnip/.github/.github/workflows/dependency-track-sbom.yml@15c83e651a6a6386c422066c362abd43fb40bc1e # main
+    secrets:
+      dependencytrack-api-key: ${{ secrets.DEPENDENCYTRACK_API_KEY }}

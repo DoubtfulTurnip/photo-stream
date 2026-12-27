@@ -12,11 +12,11 @@ This repository is a maintained fork of the original Photo Stream project. The m
 
 ## Credits and AI assistance
 
-This fork was updated with assistance from AI tooling. The AI-assisted work covered maintenance tasks such as dependency updates, Docker hardening, documentation cleanup, and small code fixes.
+I maintain this fork primarily for my own use, with substantial help from AI. I share it in the hope it may be useful to others; feedback is welcome. The AI-assisted work covered maintenance tasks such as dependency updates, Docker hardening, documentation cleanup and small code fixes.
 
 All original project credit belongs to the original Photo Stream authors and contributors, including [@maxvoltar](https://github.com/maxvoltar), [@waschinski](https://github.com/waschinski), [@boerniee](https://github.com/boerniee), and the upstream [Photo Stream contributors](https://github.com/waschinski/photo-stream/graphs/contributors). This fork does not claim authorship of the original project.
 
-Demo photos included with the original project are credited to [Carrie Cronan](https://unsplash.com/@ccronan).
+Demo photos included with the original project are credited to [Carrie Cronan](https://unsplash.com/@ccronan). They were supplied by the upstream project from Unsplash; they are not being relicensed as MIT software here. See the [Unsplash licence](https://unsplash.com/license).
 
 ## Features
 
@@ -168,4 +168,4 @@ https://github.com/waschinski/photo-stream
 
 ## License
 
-This fork preserves the original project's license. See `LICENSE`.
+This fork preserves the original project's [MIT licence](LICENSE) and Tim Van Damme's 2020 copyright notice. Bundled third-party JavaScript and stylesheet licences are recorded in [Third-party notices](THIRD-PARTY-NOTICES.md). Photographs and other third-party content retain their applicable terms.

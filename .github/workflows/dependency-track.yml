@@ -20,6 +20,4 @@ concurrency:
 jobs:
   dependency-track:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: DoubtfulTurnip/.github/.github/workflows/dependency-track-sbom.yml@1297fc3be1808447235beeddf2fbefed68edde88 # main
-    secrets:
-      dependencytrack-api-key: ${{ secrets.DEPENDENCYTRACK_API_KEY }}
+    uses: DoubtfulTurnip/.github/.github/workflows/dependency-track-sbom.yml@6733875898b687b477132800ada52fd1a384661a # main
